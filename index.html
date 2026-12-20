@@ -79,7 +79,7 @@ s.money+=s.wage;
 save();
 render('home')
 }
-functionexportSave(){let blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-football-career.json';a.click();URL.revokeObjectURL(a.href)}
+function exportSave(){let blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-football-career.json';a.click();URL.revokeObjectURL(a.href)}
 function importSave(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!v.name||!('rating'in v))throw 0;s=v;save();render('home');toast('Сохранение загружено')}catch{toast('Файл сохранения не распознан')}};r.readAsText(f)}
 // Add week advancement action to home via keyboard-independent floating control
 const originalHome=home;
