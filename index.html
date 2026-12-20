@@ -27,7 +27,17 @@ label{display:block;color:#c5d4c7;font-size:13px;margin:12px 0 5px}input,select{
 <script>
 const $=s=>document.querySelector(s); const money=n=>'€'+Math.round(n).toLocaleString('ru-RU');
 const defaultState=()=>({created:false,name:'Александр Новиков',age:16,nation:'Россия',pos:'Нападающий',foot:'Правая',style:'Скоростной',club:'Академия',league:'Молодёжная лига',season:2027,week:1,rating:62,potential:88,form:75,morale:80,fitness:92,money:5000,wage:100,goals:0,assists:0,apps:0,clean:0,history:[],news:['Ты готов начать футбольную карьеру.'],offers:[],injury:0,training:0,playedWeek:false,rep:8,contract:2});
-let s;try{s=JSON.parse(localStorage.getItem('myfootball-save'))||defaultState()}catch{s=defaultState()}
+let s;
+try {
+  const saved = JSON.parse(localStorage.getItem('myfootball-save'));
+  s = {...defaultState(), ...(saved || {})};
+} catch {
+  s = defaultState();
+}
+
+if (!Array.isArray(s.news)) s.news = [];
+if (!Array.isArray(s.history)) s.history = [];
+if (!Array.isArray(s.offers)) s.offers = [];
 const save=()=>localStorage.setItem('myfootball-save',JSON.stringify(s));
 function toast(t){let el=$('#toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2100)}
 function addNews(t){s.news.unshift('Неделя '+s.week+': '+t);s.news=s.news.slice(0,30);s.history.unshift(t);save()}
