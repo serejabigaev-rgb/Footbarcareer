@@ -56,8 +56,30 @@ function playMatch(style){if(s.playedWeek)return;let base=(s.rating-60)/8+(s.for
 function transfers(){let clubs=[['Аякс',66,1800],['Боруссия Дортмунд',73,4200],['Милан',75,5000],['Арсенал',78,6500],['Реал Мадрид',85,12000],['Бавария',83,10000],['ПСЖ',82,11000]];root(`<section class="hero"><div class="eyebrow">РЫНОК И КОНТРАКТЫ</div><h1>Следующий шаг.</h1><p>Клубы следят за твоим прогрессом. Чтобы перейти в более сильную команду, нужен соответствующий рейтинг.</p></section><div class="card"><h2>Текущий контракт</h2><div class="row"><div><span class="muted small">Клуб</span><h3>${s.club}</h3></div><div><span class="muted small">Зарплата / неделя</span><h3>${money(s.wage)}</h3></div></div><span class="tag">Срок: ${s.contract} сезона</span></div><div class="grid">${clubs.map(c=>`<div class="card"><span class="tag">${c[1]>s.rating?'ПОВЫШЕНИЕ УРОВНЯ':'ДОСТУПЕН'}</span><h3 style="margin-top:9px">${c[0]}</h3><p class="muted small">Требуемый рейтинг: ${c[1]}<br>Зарплата: ${money(c[2])}/нед.</p><button class="full" ${s.rating<c[1]?'disabled':''} onclick="transfer('${c[0]}',${c[1]},${c[2]})">${s.rating<c[1]?'Нужен рейтинг '+c[1]:'Принять предложение'}</button></div>`).join('')}</div>`)}
 function transfer(club,req,wage){if(s.rating<req)return;s.club=club;s.wage=wage;s.contract=3;s.morale=Math.min(100,s.morale+10);addNews(`СЕНСАЦИЯ! Ты перешёл в ${club}. Новый контракт подписан!`);save();render('home');toast('Трансфер состоялся!')}
 function profile(){root(`<section class="hero"><div class="eyebrow">ДОСЬЕ ФУТБОЛИСТА</div><h1>${esc(s.name)}</h1><p>${s.age} лет · ${s.nation} · ${s.pos} · ${s.foot} нога</p></section><div class="grid3"><div class="stat"><span>Рейтинг</span><strong>${s.rating}</strong></div><div class="stat"><span>Потенциал</span><strong>${s.potential}</strong></div><div class="stat"><span>Возраст</span><strong>${s.age}</strong></div></div><div class="card"><h2>Статистика карьеры</h2><div class="grid"><div class="stat"><span>Матчи</span><strong>${s.apps}</strong></div><div class="stat"><span>Голы</span><strong>${s.goals}</strong></div><div class="stat"><span>Ассисты</span><strong>${s.assists}</strong></div><div class="stat"><span>Зарплата</span><strong style="font-size:21px">${money(s.wage)}</strong></div></div><h3 style="margin-top:18px">Характеристики</h3>${stat('Рейтинг',s.rating)}${stat('Форма',s.form)}${stat('Физическая готовность',s.fitness)}${stat('Мораль',s.morale)}</div><div class="card"><h2>Летопись карьеры</h2>${s.history.length?s.history.map(x=>`<div class="feed">${esc(x)}</div>`).join(''):'<p class="muted">История только начинается.</p>'}</div><div class="card"><h3>Управление сохранением</h3><button class="secondary" onclick="exportSave()">Экспорт сохранения</button> <button class="secondary" onclick="document.getElementById('importFile').click()">Импорт</button> <input id="importFile" type="file" accept=".json" class="hidden" onchange="importSave(event)"><button class="secondary" onclick="if(confirm('Удалить карьеру и начать заново?')){localStorage.removeItem('myfootball-save');s=defaultState();render()}">Сбросить карьеру</button><p class="muted small">Прогресс автоматически сохраняется в этом браузере.</p></div>`)}
-function nextWeek(){if(!s.playedWeek){if(!confirm('Ты ещё не сыграл матч на этой неделе. Всё равно перейти дальше?'))return}let old=s.week;s.week++;if(s.week>18){s.week=1;s.season++;s.age++;s.contract=Math.max(0,s.contract-1);s.money+=s.wage*4;addNews(`Сезон завершён! Добро пожаловать в сезон ${s.season}/${s.season+1}.`)}else addNews('Началась новая неделя. Ты восстановился после матча.');s.form=Math.min(100,s.form+10);s.fitness=Math.min(100,s.fitness+25);s.training=0;s.playedWeek=false;s.money+=s.wage;s.save;save();render('home')}
-function exportSave(){let blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-football-career.json';a.click();URL.revokeObjectURL(a.href)}
+function nextWeek(){
+if(!s.playedWeek){
+if(!confirm('Ты ещё не сыграл матч на этой неделе. Всё равно перейти дальше?'))return
+}
+s.week++;
+if(s.week>18){
+s.week=1;
+s.season++;
+s.age++;
+s.contract=Math.max(0,s.contract-1);
+s.money+=s.wage*4;
+addNews(`Сезон завершён! Добро пожаловать в сезон ${s.season}/${s.season+1}.`)
+}else{
+addNews('Началась новая неделя. Ты восстановился после матча.')
+}
+s.form=Math.min(100,s.form+10);
+s.fitness=Math.min(100,s.fitness+25);
+s.training=0;
+s.playedWeek=false;
+s.money+=s.wage;
+save();
+render('home')
+}
+functionexportSave(){let blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-football-career.json';a.click();URL.revokeObjectURL(a.href)}
 function importSave(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!v.name||!('rating'in v))throw 0;s=v;save();render('home');toast('Сохранение загружено')}catch{toast('Файл сохранения не распознан')}};r.readAsText(f)}
 // Add week advancement action to home via keyboard-independent floating control
 const originalHome=home;
